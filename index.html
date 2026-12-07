@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使役動詞挑戰賽</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1f2430;--mut:#667085;--pri:#4f6bed;--ok:#1a9d5c;--okbg:#e4f6ec;--no:#d64545;--nobg:#fdeaea;--bd:#e2e5ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1c2130;--tx:#eef0f6;--mut:#9aa3b8;--pri:#7d93ff;--ok:#4cd08a;--okbg:#16352a;--no:#ff7a7a;--nobg:#3b1d1f;--bd:#2c3347}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1c2130;--tx:#eef0f6;--mut:#9aa3b8;--pri:#7d93ff;--ok:#4cd08a;--okbg:#16352a;--no:#ff7a7a;--nobg:#3b1d1f;--bd:#2c3347}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;margin-bottom:8px}
+.q{font-size:19px;font-weight:600;margin:4px 0 14px;overflow-wrap:anywhere}
+button{font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--pri)}
+button:disabled{cursor:default}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{text-align:left}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important}
+.no{border-color:var(--no)!important;background:var(--nobg)!important}
+.primary{background:var(--pri);color:#fff;border-color:var(--pri)}
+.area{min-height:56px;border:2px dashed var(--bd);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:6px 12px;border-radius:10px}
+.fb{margin-top:14px;padding:12px;border-radius:12px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.fb p{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big{font-size:44px;text-align:center;margin:0}
+.rev{border-top:1px solid var(--bd);padding:10px 0;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 使役動詞挑戰賽</h1>
+<p class="sub">let / make / have / get：主動與被動句型練習，共 22 題</p>
+<div class="card"><details><summary>📌 先看一下重點整理</summary>
+<table>
+<tr><th>句型</th><th>結構</th><th>例句</th></tr>
+<tr><td>let（允許）</td><td>let + 受詞 + 原形 V</td><td>She lets me go.</td></tr>
+<tr><td>make（強迫）</td><td>make + 受詞 + 原形 V</td><td>Mom makes me clean.</td></tr>
+<tr><td>have（要求）</td><td>have + 受詞 + 原形 V</td><td>I had him check it.</td></tr>
+<tr><td>get（說服）</td><td>get + 受詞 + <b>to V</b></td><td>I got him to pay.</td></tr>
+<tr><td>被動</td><td>have / get + 受詞 + <b>p.p.</b></td><td>I had my hair cut.</td></tr>
+</table></details></div>
+<div id="game"></div>
+</main>
+<script>
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TF=[
+["My mom makes me to clean the room.",false,"make 後面接原形動詞，不加 to：makes me clean。"],
+["She had her laptop checked.",true,"have + 受詞 + p.p.，表示「讓筆電被檢查」。"],
+["The clerk got her buy more products.",false,"get 後面要接 to V：got her to buy。"],
+["Her parents didn’t let her ride a motorcycle.",true,"let + 受詞 + 原形 V，表示「允許」。"],
+["I had my phone stolen.",true,"have / get + 受詞 + p.p. 也可描述不好的事，例如 stolen、broken。"],
+["He got his house painting last year.",false,"房子是「被粉刷」，要用過去分詞：painted。"],
+["Our boss had us to contact the client.",false,"have 後面接原形動詞：had us contact。"],
+["I’ll get him to pay the bill.",true,"get + 受詞 + to V，表示「說服某人做某事」。"]
+].map(([s,a,e])=>({t:"tf",s,a,e}));
+const MC=[
+["The teacher lets students ___ their smartphones to google.",["use","to use","using","used"],"use","let + 受詞 + 原形 V。"],
+["My brother makes me ___ his homework.",["do","to do","doing","done"],"do","make + 受詞 + 原形 V。"],
+["I’ll get him ___ the bill.",["pay","to pay","paying","paid"],"to pay","get + 受詞 + to V。"],
+["I had my hair ___ yesterday.",["cut","to cut","cutting","cuts"],"cut","頭髮是「被剪」，用 p.p.（cut 的過去分詞仍是 cut）。"],
+["We got our house ___ last year.",["paint","to paint","painted","painting"],"painted","get + 受詞 + p.p.，房子被粉刷。"],
+["My mom ___ me go to bed before 11 p.m.（沒得選擇，被迫）",["makes","lets","gets","allows"],"makes","「迫使」用 make，且後接原形 V。"],
+["She got her leg ___ in the accident.",["break","to break","breaking","broken"],"broken","get + 受詞 + p.p.，腿被弄斷。"],
+["The girl wants to ___ her boyfriend to go to the gym.（說服）",["get","let","make","have"],"get","只有 get 後面接 to V，表示「說服」。"]
+].map(([s,o,a,e])=>({t:"mc",s,o,a,e}));
+const RO=[
+["我爸晚餐時間不讓我看電視。","My dad doesn’t let me watch TV at dinner time","let 後接原形動詞 watch。"],
+["老闆叫我們聯絡客戶。","Our boss had us contact the client","have + 受詞 + 原形 V。"],
+["店員說服她買更多彩妝品。","The clerk got her to buy more cosmetic products","get + 受詞 + to V。"],
+["我會盡快送筆電去檢查。","I’ll have the laptop checked asap","have + 受詞 + p.p.。"],
+["我們去年重新粉刷了房子。","We got our house painted last year","get + 受詞 + p.p.。"],
+["我的手機被偷了。","I had my cell phone stolen","have + 受詞 + p.p.（不好的事）。"]
+].map(([h,a,e])=>({t:"ro",h,a,e}));
+const LABEL={tf:"是非題",mc:"選出正確文法",ro:"重組句子"};
+let Q,i,score,streak,best,wrong,ro;
+const G=document.getElementById("game");
+function start(){Q=[...shuffle(TF),...shuffle(MC),...shuffle(RO)];i=0;score=0;streak=0;best=0;wrong=[];render()}
+function head(q){return `<div class="top"><span>第 ${i+1} / ${Q.length} 題</span><span>✅ ${score}　🔥 ${streak}</span></div><div class="bar"><i style="width:${i/Q.length*100}%"></i></div><span class="tag">${LABEL[q.t]}</span>`}
+function render(){
+ if(i>=Q.length)return finish();
+ const q=Q[i];let h=`<div class="card">${head(q)}`;
+ if(q.t==="tf")h+=`<div class="q">“${q.s}”</div><div class="opts two"><button data-v="true">✔ 正確</button><button data-v="false">✘ 錯誤</button></div>`;
+ if(q.t==="mc"){q.opts=shuffle(q.o);h+=`<div class="q">${q.s}</div><div class="opts">${q.opts.map(o=>`<button data-v="${o}">${o}</button>`).join("")}</div>`}
+ if(q.t==="ro"){const w=q.a.split(" ");let sh;do{sh=shuffle(w)}while(sh.join(" ")===q.a&&w.length>1);ro={bank:sh,ans:[]};h+=`<div class="q">請排出正確的句子：<br>${q.h}</div><div class="area" id="ans"></div><div class="area" id="bank" style="border-style:solid"></div><div class="row"><button class="primary" id="chk">檢查答案</button><button id="rst">重新排列</button></div>`}
+ h+=`<div id="fb"></div></div>`;G.innerHTML=h;
+ if(q.t==="ro")drawRO();
+ else G.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>answer(b));
+}
+function drawRO(){
+ const mk=(arr,from)=>arr.map((w,k)=>`<button class="chip" data-f="${from}" data-k="${k}">${w}</button>`).join("");
+ document.getElementById("ans").innerHTML=mk(ro.ans,"a");document.getElementById("bank").innerHTML=mk(ro.bank,"b");
+ G.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{if(ro.done)return;const k=+b.dataset.k;if(b.dataset.f==="b")ro.ans.push(ro.bank.splice(k,1)[0]);else ro.bank.push(ro.ans.splice(k,1)[0]);drawRO()});
+ document.getElementById("chk").onclick=checkRO;
+ document.getElementById("rst").onclick=()=>{if(ro.done)return;ro.bank=shuffle(ro.bank.concat(ro.ans));ro.ans=[];drawRO()};
+}
+function checkRO(){
+ if(ro.done||ro.bank.length)return;
+ const q=Q[i],ok=ro.ans.join(" ")===q.a;ro.done=true;
+ document.getElementById("ans").classList.add(ok?"ok":"no");
+ document.getElementById("chk").disabled=true;document.getElementById("rst").disabled=true;
+ result(ok,q,q.a+".");
+}
+function answer(b){
+ const q=Q[i],v=b.dataset.v;let ok,correct;
+ if(q.t==="tf"){ok=(v==="true")===q.a;correct=q.a?"正確 ✔":"錯誤 ✘"}else{ok=v===q.a;correct=q.a}
+ G.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;const xv=x.dataset.v;const isC=q.t==="tf"?(xv==="true")===q.a:xv===q.a;if(isC)x.classList.add("ok")});
+ if(!ok)b.classList.add("no");
+ result(ok,q,correct);
+}
+function result(ok,q,correct){
+ if(ok){score++;streak++;best=Math.max(best,streak)}else{streak=0;wrong.push({q,correct})}
+ const last=i===Q.length-1;
+ document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><p><b>${ok?"🎉 答對了！":"❌ 再接再厲"}</b>${ok?"":"　正確答案：<b>"+correct+"</b>"}</p><p>${q.e}</p></div><div class="row"><button class="primary" id="nx">${last?"看成績 🏁":"下一題 →"}</button></div>`;
+ document.getElementById("nx").onclick=()=>{i++;render()};
+}
+function finish(){
+ const p=Math.round(score/Q.length*100);
+ const msg=p>=90?"🏆 使役動詞大師！":p>=70?"👍 很不錯，再複習一下就更穩了！":"💪 再練習一次，你會進步的！";
+ const rev=wrong.map(w=>`<div class="rev"><b>${w.q.s||w.q.h}</b><br>正解：${w.correct}<br><span style="color:var(--mut)">${w.q.e}</span></div>`).join("");
+ G.innerHTML=`<div class="card"><p class="big">${p>=90?"🏆":p>=70?"🎉":"📚"}</p><h2 style="text-align:center;margin:4px 0">${score} / ${Q.length}（${p}%）</h2><p style="text-align:center">${msg}<br><span class="sub">最高連續答對：${best} 題</span></p><div class="row" style="justify-content:center"><button class="primary" id="again">🔄 再玩一次</button></div></div>${wrong.length?`<div class="card"><b>錯題回顧（${wrong.length}）</b>${rev}</div>`:""}`;
+ document.getElementById("again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
